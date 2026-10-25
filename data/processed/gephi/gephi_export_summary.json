@@ -1,0 +1,65 @@
+{
+  "parameters": {
+    "method": "leiden_multislice",
+    "top_n": 1000,
+    "min_weight": 2,
+    "label_top": 60,
+    "seeds": 5,
+    "skip_full": false,
+    "dyn_min_lifetime": 3,
+    "dyn_min_weight": 1,
+    "evo_min_lifetime": 2,
+    "x_gap": 400.0,
+    "y_gap": 60.0
+  },
+  "files": {
+    "1_static_backbone.gexf": {
+      "nodes": 699,
+      "edges": 12377
+    },
+    "2_static_full.gexf": {
+      "nodes": 24869,
+      "edges": 213266
+    },
+    "3_dynamic_communities.gexf": {
+      "nodes": 13075,
+      "edges": 87719,
+      "communities": 32,
+      "months": [
+        "2026-01",
+        "2026-02",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10"
+      ]
+    },
+    "4_community_evolution.gexf": {
+      "nodes": 252,
+      "edges": 214,
+      "communities": 40
+    }
+  },
+  "static": {
+    "modularity_weighted": 0.6481911268056362,
+    "modularity_unweighted_same_partition": 0.6422933793738607,
+    "n_communities": 485,
+    "n_communities_size_ge_10": 40,
+    "largest_communities": [
+      3873,
+      3361,
+      2976,
+      2164,
+      1718,
+      1515,
+      1197,
+      893,
+      768,
+      739
+    ]
+  }
+}
