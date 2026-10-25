@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hashtag Currents | Stage 5</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}" />
+    <script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+    <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Hashtag Currents home">
+          <span class="brand-mark"><i></i><i></i><i></i></span>
+          <span>HASHTAG <b>TIDES</b></span>
+        </a>
+        <div class="top-meta">
+          <span class="live-dot"></span> DYNAMIC NETWORK LAB
+          <span class="meta-divider">/</span> STAGE 05
+        </div>
+        <a
+          class="method-link"
+          href="/api/overview?month={{ months[-1] if months else '' }}"
+          target="_blank"
+          rel="noreferrer"
+          >DATA VIEW <span>↗</span></a
+        >
+      </header>
+
+      <main>
+        <section class="intro-row">
+          <div>
+            <p class="eyebrow">COMMUNITY EVOLUTION / 2026</p>
+            <h1>Hashtag <em>Tides</em></h1>
+            <p class="intro-copy">
+              Theo dõi các chủ đề hashtag hình thành, kết nối và đổi thay qua
+              từng tháng.
+            </p>
+          </div>
+          <div class="research-note">
+            <span class="note-index">RESEARCH QUESTION</span>
+            <p>Cộng đồng nào đang mở rộng, duy trì hay rời khỏi mạng?</p>
+          </div>
+        </section>
+
+        <section class="control-bar" aria-label="Network filters">
+          <label class="control-field"
+            ><span>THÁNG</span
+            ><select id="month-select">
+              {% for month in months %}
+              <option value="{{ month }}" {% if loop.last %}selected{% endif %}>
+                {{ month }}
+              </option>
+              {% endfor %}
+            </select></label
+          >
+          <label class="control-field community-control"
+            ><span>CỘNG ĐỒNG</span
+            ><select id="community-select">
+              <option value="all">Tất cả cộng đồng</option>
+            </select></label
+          >
+          <label class="search-field"
+            ><span class="search-icon">⌕</span
+            ><input
+              id="search-input"
+              type="search"
+              placeholder="Tìm hashtag..."
+              autocomplete="off"
+            /><kbd>ENTER</kbd></label
+          >
+          <button
+            id="reset-view"
+            class="reset-button"
+            type="button"
+            title="Reset view"
+          >
+            ↺
+          </button>
+        </section>
+
+        <section class="metrics-row" aria-label="Snapshot summary">
+          <div class="metric">
+            <span class="metric-label">VIDEO TRONG THÁNG</span
+            ><strong id="video-count">—</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">HASHTAG HIỂN THỊ</span
+            ><strong id="node-count">—</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">LIÊN KẾT</span
+            ><strong id="edge-count">—</strong>
+          </div>
+          <div class="metric metric-event">
+            <span class="metric-label">DIỄN BIẾN NỔI BẬT</span
+            ><strong id="event-count">—</strong
+            ><span id="event-label" class="metric-sub"
+              >Chọn một tháng để khám phá</span
+            >
+          </div>
+        </section>
+
+        <section class="workspace">
+          <div class="network-panel">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">MONTHLY SNAPSHOT</span>
+                <h2 id="graph-title">Mạng đồng xuất hiện</h2>
+              </div>
+              <div class="graph-legend">
+                <span><i class="legend-node"></i>Hashtag</span
+                ><span><i class="legend-link"></i>Cùng video</span>
+              </div>
+            </div>
+            <div
+              id="network"
+              role="img"
+              aria-label="Interactive hashtag co-occurrence graph"
+            ></div>
+            <div class="graph-foot">
+              <span id="graph-note"
+                >Kích thước node theo số video có hashtag</span
+              ><span>RÊ CHUỘT ĐỂ XEM · NHẤN NODE ĐỂ MỞ CHI TIẾT</span>
+            </div>
+            <div id="loading" class="loading-overlay">
+              <span class="loader"></span><span>Đang dựng snapshot...</span>
+            </div>
+          </div>
+
+          <aside id="detail-panel" class="detail-panel">
+            <div class="detail-empty">
+              <span class="empty-orbit"><i></i><i></i><i></i></span>
+              <p class="panel-kicker">EXPLORE THE NETWORK</p>
+              <h2>Chọn một nút<br />để bắt đầu.</h2>
+              <p>
+                Rê chuột lên hashtag để xem nhanh. Nhấn vào nút để xem video và
+                các hashtag thường đi cùng.
+              </p>
+            </div>
+          </aside>
+        </section>
+
+        <section class="events-section">
+          <div class="events-heading">
+            <div>
+              <p class="panel-kicker">COMMUNITY LOG</p>
+              <h2>Biến động trong tháng</h2>
+            </div>
+            <span id="event-month" class="event-month">—</span>
+          </div>
+          <div id="events-list" class="events-list">
+            <p class="muted">Đang tải sự kiện...</p>
+          </div>
+        </section>
+      </main>
+      <footer>
+        <span
+          >HASHTAG CURRENTS <span class="footer-dot">·</span> SNA DYNAMIC
+          COMMUNITIES</span
+        ><span
+          >DATA: STAGE 1–4 <span class="footer-dot">·</span> VISUALIZATION:
+          STAGE 5</span
+        >
+      </footer>
+    </div>
+  </body>
+</html>
