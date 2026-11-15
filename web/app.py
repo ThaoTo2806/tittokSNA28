@@ -68,7 +68,9 @@ def load_dataset(stage3_dir: Path) -> dict:
     events_path = stage3_dir / "events.csv"
     events = [row for row in read_csv(events_path) if row.get("method") == "leiden_multislice"]
 
-    months = sorted(snapshots)
+    stage3_months = sorted(partitions)
+    months = [month for month in stage3_months if month in snapshots]
+    snapshots = {month: snapshots[month] for month in months}
     return {
         "snapshots": snapshots,
         "hashtag_videos": hashtag_videos,
@@ -227,7 +229,8 @@ def create_app(stage3_dir: Path | None = None) -> Flask:
             {"month": row.get("snapshot", ""), "event": row.get("event", ""),
              "size": int(float(row.get("size") or 0)), "top_hashtags": row.get("top_hashtags", "")}
             for row in dataset["timeline"]
-            if row.get("dyn_id") and int(float(row["dyn_id"])) in dyn_ids
+            if row.get("dyn_id", "") not in {"", None}
+            and int(float(row["dyn_id"])) in dyn_ids
         ]
         leaders = [{"hashtag": tag, "videos": count} for tag, count in frequency.most_common(16)]
         video_records = [record for record in records if members.intersection(record["tags"])]

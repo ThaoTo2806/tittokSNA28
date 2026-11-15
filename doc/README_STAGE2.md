@@ -2,7 +2,7 @@
 
 ## 1. Mục tiêu giai đoạn 2
 
-Tính 17 độ đo centrality đã tổng hợp trong `doc/README (1) (1).md` cùng các chỉ số toàn mạng (density, path length, diameter, clustering coefficient, degree distribution) trên mạng đồng xuất hiện hashtag đã dựng và kiểm định ở Stage 1 (24,869 node, 213,266 cạnh, **vô hướng, có trọng số**).
+Tính 19 độ đo chính và 2 độ đo bổ sung có trọng số (`strength`, `pagerank_weighted`) đã triển khai trong `compute_centrality.py`, cùng các chỉ số toàn mạng (density, path length, diameter, clustering coefficient, degree distribution) trên mạng đồng xuất hiện hashtag đã dựng và kiểm định ở Stage 1 (24,869 node, 213,266 cạnh, **vô hướng, có trọng số**). README lý thuyết được giữ làm tài liệu công thức và đối chiếu, không phải một lần chạy trên dữ liệu TikTok này.
 
 ## 2. Các nhóm centrality chính
 
@@ -97,6 +97,16 @@ Lưu trong `data/processed/centrality/`.
 
 - Self-test trên đồ thị U: 18/18 cột khớp bảng trong `README (1) (1).md`.
 - Đã đối chiếu thêm trên đồ thị ngẫu nhiên không liên thông (Barabási–Albert 300 node + thành phần nhỏ + node cô lập) với `networkx` và đại số tuyến tính dày đặc: Betweenness, Harmonic, PageRank, K-shell, Clustering, Subgraph, Closeness, Eccentricity, Diameter, Average path length, Katz, Functional, Information, Stress đều khớp.
+
+### Phân biệt paper và kết quả chạy
+
+`README (1) (1).md` tóm tắt survey của Das, Samanta và Pal (2018), chủ yếu cung cấp định nghĩa/công thức centrality và đồ thị ví dụ. Paper đó **không chạy bộ dữ liệu TikTok của dự án, không đưa ra số community kỳ vọng và không thể dùng làm ground truth**. Vì vậy, bảng dưới đây tách rõ số trong tài liệu tham khảo với số do pipeline này tính:
+
+| Nguồn           | Dữ liệu / mục tiêu             |              Số community | Kết quả chính                                                       |
+| --------------- | ------------------------------ | ------------------------: | ------------------------------------------------------------------- |
+| Paper/survey    | Định nghĩa và ví dụ centrality |             Không báo cáo | Dùng để đối chiếu công thức; self-test của script khớp đồ thị ví dụ |
+| Project Stage 2 | 24,869 hashtag, 213,266 cạnh   | Không phải bước community | 19 độ đo chính + 2 độ đo bổ sung có trọng số; LCC 23,471 node       |
+| Project Stage 3 | 10 snapshot tháng 01–10/2026   | Xem bảng Stage 3 bên dưới | Leiden multislice được chọn để mô tả tiến hóa hồi cứu               |
 
 ## 8. Kết quả lần chạy hiện tại
 

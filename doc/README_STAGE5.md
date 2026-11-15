@@ -14,6 +14,7 @@ App dùng lại dữ liệu đã xử lý ở Stage 1–4; không crawl dữ li�
 - **Khám phá hashtag:** rê chuột để xem nhanh; nhấn node để xem số video, cộng đồng, các hashtag thường đi kèm và các video liên quan.
 - **Mở video gốc:** mỗi video hiển thị ngày đăng, tài khoản, mô tả và liên kết mở bài TikTok gốc. Video mở ở tab mới; app không phát hay tải video về máy.
 - **Theo dõi cộng đồng qua tháng:** trong chi tiết hashtag, dải tháng cho thấy các tháng cộng đồng động được theo dõi. Nhấn một tháng trong dải để chuyển tới snapshot đó.
+- **Phát diễn biến thật:** nút `PHÁT` tự chuyển qua 10 snapshot tháng và gọi lại API dữ liệu thật; màu node dựa trên `dyn_id` để một cộng đồng được theo dõi giữ cùng màu khi đi qua các tháng.
 - **Nhật ký sự kiện:** hiển thị các sự kiện Stage 3 như hình thành, mở rộng, thu hẹp, hợp nhất, phân tách hoặc biến mất.
 
 ## 3. Cách đọc mạng
@@ -21,7 +22,7 @@ App dùng lại dữ liệu đã xử lý ở Stage 1–4; không crawl dữ li�
 1. **Node / hashtag:** một bong bóng là một hashtag.
 2. **Edge / liên kết:** một đường nối là hai hashtag cùng có mặt trong một video.
 3. **Weight / trọng số:** số video cùng chứa cặp hashtag; trọng số lớn được vẽ đậm hơn.
-4. **Màu:** biểu thị community do Leiden multislice xác định trong Stage 3. Màu chỉ giúp nhận ra nhóm, không hàm ý tốt/xấu hay chủ đề được gán nhãn sẵn.
+4. **Màu:** biểu thị `dyn_id` của Leiden multislice, không phải nhãn `community` cục bộ của riêng tháng. Màu chỉ giúp nhận ra nhóm, không hàm ý tốt/xấu hay chủ đề được gán nhãn sẵn.
 5. **Kích thước node:** dựa trên số video trong snapshot có hashtag đó.
 6. **Sự kiện cộng đồng:** lấy từ `events.csv` của Stage 3; đây là kết quả theo quy tắc và ngưỡng đã đặt trong pipeline, không phải kết luận biên tập về nội dung video.
 
@@ -82,10 +83,15 @@ py web/app.py
 
 - Liên kết video mở TikTok trong tab mới; việc phát phụ thuộc quyền truy cập, mạng và tình trạng bài đăng trên TikTok.
 - App đang hiển thị kết quả `leiden_multislice`. Phương pháp này phân tích hồi cứu cả chuỗi thời gian, không phải công cụ dự báo cộng đồng tương lai.
+- App không mock dữ liệu: Flask đọc các CSV Stage 1/3 và nối video thật qua `video_id`; nút phát chỉ lần lượt gọi các snapshot đã lưu, không tự sinh community.
 - Ngày hiển thị theo UTC để thống nhất với các snapshot Stage 3.
 - Mạng tổng quan giới hạn node và edge để trình duyệt hoạt động mượt; bộ lọc tháng/cộng đồng là cách xem sâu hơn.
 - Nếu đổi hoặc tạo lại kết quả Stage 3, khởi động lại app để nạp lại dữ liệu.
 
-## 8. Định hướng sử dụng
+## 8. Metadata crawl và last access
+
+Trong schema hiện tại không có trường `crawl_time`, `last_access`, `scraped_at` hoặc log truy cập Apify. `createTime`/`create_date` là **thời điểm đăng video**, không phải thời điểm crawl. Vì vậy không thể xác nhận “last access crawl” từ repository này; ngày sửa file hoặc ngày đăng mới nhất cũng không phải bằng chứng crawl. Báo cáo nên ghi: **last crawl/access: không được lưu trong dữ liệu hiện tại**. Muốn trả lời được ở lần chạy sau, cần lưu metadata crawl từ nguồn thu thập (ví dụ `crawl_started_at`, `crawl_finished_at`, dataset/run ID và timezone) cùng mỗi batch.
+
+## 9. Định hướng sử dụng
 
 Chọn tháng → quan sát cấu trúc mạng và sự kiện → nhấn hashtag hoặc cộng đồng → xem video minh họa và các hashtag liên quan → chuyển tháng để theo dõi diễn biến. Cách xem này nối kết quả mạng của Stage 1–3 với các bài đăng cụ thể, nhưng không thay thế kiểm định định lượng và phần diễn giải trong báo cáo.

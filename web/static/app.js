@@ -4,6 +4,7 @@ const searchInput = document.querySelector("#search-input");
 const networkElement = document.querySelector("#network");
 const detailPanel = document.querySelector("#detail-panel");
 const loading = document.querySelector("#loading");
+const playTimeline = document.querySelector("#play-timeline");
 const colorSet = [
   "#176b53",
   "#e88957",
@@ -23,8 +24,9 @@ let nodeData = null;
 let edgeData = null;
 let currentNodes = [];
 
-function communityColor(community) {
-  return community < 0 ? "#aab6af" : colorSet[community % colorSet.length];
+function communityColor(community, dynId) {
+  const stableId = dynId >= 0 ? dynId : community;
+  return stableId < 0 ? "#aab6af" : colorSet[stableId % colorSet.length];
 }
 
 function showLoading(active) {
@@ -83,10 +85,10 @@ function drawGraph(snapshot) {
   const nodes = snapshot.nodes.map((node) => ({
     id: node.id,
     label: node.label,
-    title: `${node.label}\n${formatNumber(node.frequency)} video trong tháng\nCộng đồng ${node.community < 0 ? "chưa gán" : node.community}`,
+    title: `${node.label}\n${formatNumber(node.frequency)} video trong tháng\nCộng đồng động ${node.dyn_id < 0 ? "chưa gán" : node.dyn_id}`,
     value: Math.max(4, Math.sqrt(node.frequency)),
     color: {
-      background: communityColor(node.community),
+      background: communityColor(node.community, node.dyn_id),
       border: "#ffffff",
       highlight: { background: "#f0a468", border: "#fff" },
     },
@@ -320,9 +322,36 @@ function searchHashtag() {
   }
 }
 
+let playbackTimer = null;
+
+function setPlayback(active) {
+  if (playbackTimer) {
+    clearInterval(playbackTimer);
+    playbackTimer = null;
+  }
+  playTimeline.setAttribute("aria-pressed", String(active));
+  playTimeline.innerHTML = active
+    ? '<span aria-hidden="true">■</span> DỪNG'
+    : '<span aria-hidden="true">▶</span> PHÁT';
+  if (!active) return;
+  playbackTimer = window.setInterval(() => {
+    const nextIndex = monthSelect.selectedIndex + 1;
+    if (nextIndex >= monthSelect.options.length) {
+      setPlayback(false);
+      return;
+    }
+    monthSelect.selectedIndex = nextIndex;
+    loadSnapshot();
+  }, 1400);
+}
+
 monthSelect.addEventListener("change", loadSnapshot);
 communitySelect.addEventListener("change", loadSnapshot);
+playTimeline.addEventListener("click", () => {
+  setPlayback(playTimeline.getAttribute("aria-pressed") !== "true");
+});
 document.querySelector("#reset-view").addEventListener("click", () => {
+  setPlayback(false);
   communitySelect.value = "all";
   searchInput.value = "";
   loadSnapshot();

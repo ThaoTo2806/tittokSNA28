@@ -130,6 +130,16 @@ Các số liệu dưới đây là kết quả lần chạy đã lưu. Chúng ch
 | grow / shrink                    |   38 / 31 |   27 / 33 |     33 / 27 |           59 / 53 |
 | Thời gian chạy (Kaggle CPU)      |     0.6 s |      29 s |        34 s |             409 s |
 
+**Đọc đúng cột số community:** `Số cộng đồng (≥ 5 node)/snapshot` là trung bình số cộng đồng đủ điều kiện theo từng snapshot, không phải tổng số community cuối kỳ. `Số cộng đồng động` là số `dyn_id` được theo dõi trong cả chuỗi. Với output hiện tại của `leiden_multislice`:
+
+| Cách đếm                                 |                     Louvain |                      Leiden |           Leiden warm-start | Leiden multislice |
+| ---------------------------------------- | --------------------------: | --------------------------: | --------------------------: | ----------------: |
+| Community đủ ngưỡng, trung bình/snapshot |                        59.6 |                        59.4 |                        60.0 |              49.3 |
+| Community động trong toàn chuỗi          |                         486 |                         486 |                         484 |           **281** |
+| Community động tồn tại đủ 10 snapshot    | Không tổng hợp trong output | Không tổng hợp trong output | Không tổng hợp trong output |            **12** |
+
+Riêng `leiden_multislice`, số community theo tháng trong `partitions.csv` là: **56, 58, 54, 80, 60, 80, 93, 75, 133, 223** từ 01 đến 10/2026. Đây là số community cục bộ của từng tháng; `dyn_id` mới là mã dùng để theo dõi một dòng cộng đồng qua thời gian. Vì vậy không được cộng các số theo tháng để gọi là số community cuối cùng.
+
 **Các chỉ số giai đoạn test (08–10/2026):** với Louvain, Leiden và Leiden warm-start, đây là các tháng được giữ lại khỏi bước chọn tham số. Với multislice, xem đây là thống kê hồi cứu do thuật toán nhìn toàn chuỗi:
 
 |          | louvain |    leiden | leiden_warm | leiden_multislice |
@@ -198,6 +208,23 @@ Với `leiden_warm`, tháng 09–10 có nhiều "birth"/"death" của cộng đ�
 3. **Phân tách / hợp nhất:** **hiếm** (multislice: 3 merge, 0 split; các phương pháp khác ≤ 7 merge, ≤ 2 split). Tiến hóa chủ yếu diễn ra qua **birth/death của cụm nhỏ và grow/shrink của cụm lõi**, không phải tách/gộp.
 4. **Biến mất:** chủ yếu là cụm sự kiện ngắn hạn (show Hàn Quốc, thể thao theo giải đấu).
 5. **Trôi chủ đề:** một số cộng đồng sống lâu thay đổi hashtag đặc trưng theo thời gian (giáo dục → lịch sử, tin tức → game). Đây là dạng tiến hóa mà các nhãn sự kiện cổ điển không thể hiện.
+
+### 5.7. Bảng notation dùng trong code và báo cáo
+
+| Ký hiệu / tên       | Ý nghĩa trong dự án                                                                                         |
+| ------------------- | ----------------------------------------------------------------------------------------------------------- | ------- | --- | ------- | ----------------------------------------------------------------- |
+| $G_t=(V_t,E_t,W_t)$ | Mạng hashtag ở snapshot $t$; cạnh vô hướng, $W_t$ là số video đồng xuất hiện                                |
+| $v$ / `hashtag`     | Một hashtag đã chuẩn hóa; node không phải người dùng                                                        |
+| $e=(u,v)$ / `edge`  | Hai hashtag xuất hiện trong cùng video                                                                      |
+| $N=                 | V                                                                                                           | $, $L=  | E   | $       | Số node và cạnh của một mạng; Stage 1 tổng hợp: 24,869 và 213,266 |
+| $C_t$ / `community` | Nhãn cục bộ của thuật toán trong tháng $t$; có thể đổi giữa các tháng                                       |
+| `dyn_id`            | Mã dòng cộng đồng được nối qua thời gian; dùng để đọc birth/death/grow/shrink/merge/split                   |
+| $Q$ / `modularity`  | Mức độ cạnh nội bộ cao hơn kỳ vọng trong một phân hoạch                                                     |
+| $\gamma$ / `gamma`  | Resolution parameter; lớn hơn thường tạo cộng đồng chi tiết hơn                                             |
+| $\omega$ / `omega`  | Trọng số liên kết giữa cùng hashtag ở hai snapshot kề nhau trong multislice                                 |
+| Jaccard             | $J(A,B)=                                                                                                    | A\cap B | /   | A\cup B | $; ngưỡng theo dõi hiện tại $\theta=0.3$                          |
+| NMI / ARI           | Độ giống nhau giữa hai phân hoạch trên các hashtag chung; không phải accuracy có nhãn vàng                  |
+| `train` / `test`    | 7 tháng đầu để chọn tham số / 3 tháng cuối giữ lại để kiểm tra; multislice vẫn là offline nếu chạy cả chuỗi |
 
 ## 6. Cách chạy và chạy lại
 

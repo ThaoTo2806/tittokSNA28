@@ -268,6 +268,21 @@ h1 em {
   font-size: 21px;
   cursor: pointer;
 }
+.play-button {
+  border: 0;
+  border-left: 1px solid var(--line);
+  padding: 0 14px;
+  background: #f3f8f3;
+  color: var(--forest);
+  font-family: "DM Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.play-button:hover,
+.play-button[aria-pressed="true"] {
+  background: #e4f0e7;
+}
 .reset-button:hover {
   background: #edf6f0;
 }
@@ -813,6 +828,13 @@ footer {
     grid-row: 1 / 3;
     width: 100%;
     border-top: 0;
+  }
+  .play-button {
+    grid-column: 1 / 3;
+    grid-row: 3;
+    min-height: 44px;
+    border-top: 1px solid var(--line);
+    border-left: 0;
   }
   .metrics-row {
     grid-template-columns: 1fr 1fr;
