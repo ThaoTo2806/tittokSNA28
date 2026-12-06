@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Hashtag Currents | Stage 5</title>
+    <title>TikTok Community Insights</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -16,40 +16,9 @@
   </head>
   <body>
     <div class="app-shell">
-      <header class="topbar">
-        <a class="brand" href="/" aria-label="Hashtag Currents home">
-          <span class="brand-mark"><i></i><i></i><i></i></span>
-          <span>HASHTAG <b>TIDES</b></span>
-        </a>
-        <div class="top-meta">
-          <span class="live-dot"></span> DYNAMIC NETWORK LAB
-          <span class="meta-divider">/</span> STAGE 05
-        </div>
-        <a
-          class="method-link"
-          href="/api/overview?month={{ months[-1] if months else '' }}"
-          target="_blank"
-          rel="noreferrer"
-          >DATA VIEW <span>↗</span></a
-        >
-      </header>
-
-      <main>
-        <section class="intro-row">
-          <div>
-            <p class="eyebrow">COMMUNITY EVOLUTION / 2026</p>
-            <h1>Hashtag <em>Tides</em></h1>
-            <p class="intro-copy">
-              Theo dõi các chủ đề hashtag hình thành, kết nối và đổi thay qua
-              từng tháng.
-            </p>
-          </div>
-          <div class="research-note">
-            <span class="note-index">RESEARCH QUESTION</span>
-            <p>Cộng đồng nào đang mở rộng, duy trì hay rời khỏi mạng?</p>
-          </div>
-        </section>
-
+      <aside class="atlas-nav"><a class="atlas-brand" href="/">◉ <span>Hashtag<br>Atlas</span></a><p>PHÒNG PHÂN TÍCH / 2026</p><nav><button data-page="evolution" class="active">01 <span>Tiến hóa cộng đồng</span></button><button data-page="journey">02 <span>Hành trình hashtag</span></button><button data-page="graph">03 <span>Bản đồ liên kết</span></button><button data-page="events">04 <span>Nhật ký biến động</span></button></nav><div class="atlas-source">LEIDEN MULTISLICE<br><small>Dữ liệu quan sát · Không dự báo</small></div></aside>
+      <main><header class="atlas-heading"><div><p class="eyebrow">TIKTOK / DYNAMIC COMMUNITIES</p><h1>Bản đồ tiến hóa</h1><p>Khám phá cách các nhóm hashtag thay đổi theo thời gian.</p></div><a href="/api/overview?month={{ months[-1] if months else '' }}" target="_blank" rel="noreferrer">Dữ liệu gốc ↗</a></header>
+      <div class="atlas-time"><span>CHỌN THÁNG QUAN SÁT</span><div id="month-track">{% for month in months %}<button data-month="{{ month }}" {% if loop.last %}class="active"{% endif %}>{{ month[5:] }}<small>2026</small></button>{% endfor %}</div></div>
         <section class="control-bar" aria-label="Network filters">
           <label class="control-field"
             ><span>THÁNG</span
@@ -117,7 +86,12 @@
           </div>
         </section>
 
-        <section class="workspace">
+        <section class="insight-panel atlas-page" data-view="evolution">
+          <div class="atlas-section-head"><div><p class="panel-kicker">01 / KHÁM PHÁ</p><h2>Cộng đồng thay đổi ra sao?</h2></div><div class="insight-controls"><label>So với <select id="compare-month"><option value="">Tháng liền trước</option>{% for month in months %}<option>{{ month }}</option>{% endfor %}</select></label><label>Sắp xếp <select id="rank-mode"><option value="delta">Tăng nhiều nhất</option><option value="shrink">Giảm nhiều nhất</option><option value="lifetime">Duy trì lâu nhất</option><option value="size">Quy mô lớn nhất</option></select></label></div></div>
+          <p id="compare-summary"></p><div class="atlas-split"><div class="atlas-list"><h3>Danh sách cộng đồng</h3><div id="rank-body"></div></div><div id="dynamic-detail" aria-live="polite"><p>Chọn một cộng đồng để xem lịch sử.</p></div></div><p class="muted">So sánh theo dyn_id. Thay đổi quy mô không đồng nghĩa sự kiện grow/shrink chính thức.</p>
+        </section><section class="insight-panel atlas-page" data-view="journey" hidden><p class="panel-kicker">02 / HÀNH TRÌNH HASHTAG</p><h2>Hashtag chuyển nhóm khi nào?</h2><form id="journey-form"><input id="journey-input" placeholder="Ví dụ: xuhuong" required><button type="submit">Theo dõi 10 tháng</button></form><div id="journey-result" aria-live="polite"></div></section>
+        
+        <section class="workspace atlas-page" data-view="graph" hidden>
           <div class="network-panel">
             <div class="panel-head">
               <div>
@@ -157,7 +131,7 @@
           </aside>
         </section>
 
-        <section class="events-section">
+        <section class="events-section atlas-page" data-view="events" hidden>
           <div class="events-heading">
             <div>
               <p class="panel-kicker">COMMUNITY LOG</p>

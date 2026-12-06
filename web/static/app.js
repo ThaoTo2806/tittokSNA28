@@ -38,6 +38,7 @@ function formatNumber(value) {
 }
 
 async function loadSnapshot() {
+  document.querySelectorAll("[data-month]").forEach(b=>b.classList.toggle("active",b.dataset.month===monthSelect.value));
   showLoading(true);
   detailPanel.innerHTML = `<div class="detail-empty"><p class="panel-kicker">MONTHLY SNAPSHOT</p><h2>Đang tải mạng...</h2></div>`;
   const params = new URLSearchParams({
@@ -69,8 +70,10 @@ async function loadSnapshot() {
         .map((id) => `<option value="${id}">Cộng đồng ${id}</option>`)
         .join("");
     communitySelect.value = snapshot.selected_community;
-    drawGraph(snapshot);
+    refreshEvolution();
     drawEvents(snapshot);
+    if (typeof vis !== "undefined") drawGraph(snapshot);
+    else networkElement.textContent = "Không tải được thư viện đồ thị. Kiểm tra kết nối mạng.";
     detailPanel.innerHTML = `<div class="detail-empty"><span class="empty-orbit"><i></i><i></i><i></i></span><p class="panel-kicker">EXPLORE THE NETWORK</p><h2>Chọn một nút<br>để bắt đầu.</h2><p>Rê chuột lên hashtag để xem nhanh. Nhấn vào nút để xem video và các hashtag thường đi cùng.</p></div>`;
   } catch (error) {
     document.querySelector("#graph-title").textContent =
@@ -286,7 +289,8 @@ async function loadCommunity(communityId) {
   detailPanel.querySelectorAll("[data-month]").forEach((button) =>
     button.addEventListener("click", () => {
       monthSelect.value = button.getAttribute("data-month");
-      loadSnapshot().then(() => loadCommunity(communityId));
+      communitySelect.value = "all";
+      loadSnapshot();
     }),
   );
 }
@@ -312,6 +316,7 @@ function searchHashtag() {
   const match =
     currentNodes.find((node) => node.label.toLocaleLowerCase() === query) ||
     currentNodes.find((node) => node.label.toLocaleLowerCase().includes(query));
+  if (!match) { loadHashtag(query); return; }
   if (match && network) {
     network.focus(match.id, {
       scale: 1.45,
@@ -360,3 +365,31 @@ searchInput.addEventListener("keydown", (event) => {
   if (event.key === "Enter") searchHashtag();
 });
 loadSnapshot();
+
+let evolutionRequest=0;
+async function refreshEvolution(){
+ const token=++evolutionRequest;
+ const body=document.querySelector('#rank-body');
+ try{
+ const q=new URLSearchParams({month:monthSelect.value,previous:document.querySelector('#compare-month').value});
+ const r=await fetch('/api/evolution?'+q); if(!r.ok)throw Error('Không tải được dữ liệu'); const d=await r.json(); if(token!==evolutionRequest)return;
+ const mode=document.querySelector('#rank-mode').value;
+ d.rows.sort((a,b)=>mode==='shrink'?a.delta-b.delta:b[mode]-a[mode]);
+ document.querySelector('#compare-summary').textContent=`${d.previous||'Không có tháng trước'} → ${d.month}: ${d.previous_count} → ${d.current_count} nhóm có dyn_id; ${d.previous_videos} → ${d.video_count} video.`;
+ body.innerHTML=d.rows.map(x=>`<button class="atlas-group" data-dyn="${x.dyn_id}"><span class="group-id">#${x.dyn_id}</span><span class="group-text"><strong>${x.top.slice(0,2).map(t=>'#'+escapeHtml(t)).join(' · ')||'Không có mặt tháng này'}</strong><small>${x.before} → ${x.size} hashtag · ${x.lifetime} tháng</small></span><b class="${x.delta<0?'down':'up'}">${d.previous?(x.delta>0?'+':'')+x.delta:'—'}</b></button>`).join('');
+ body.querySelectorAll('[data-dyn]').forEach(b=>b.onclick=()=>{body.querySelectorAll('button').forEach(v=>v.classList.toggle('selected',v===b));showDynamic(b.dataset.dyn,d.rows.find(x=>String(x.dyn_id)===b.dataset.dyn));});
+ const chosen=body.querySelector('.atlas-group');if(chosen)chosen.click();else document.querySelector('#dynamic-detail').textContent='Không có cộng đồng được theo dõi.';
+ }catch(e){body.textContent=e.message;}
+}
+let detailToken=0;
+async function showDynamic(id,info){const token=++detailToken;const el=document.querySelector('#dynamic-detail');el.textContent='Đang tải lịch sử…';try{const r=await fetch('/api/dynamic/'+id);if(!r.ok)throw Error('Không tải được lịch sử');const rows=await r.json();if(token!==detailToken)return;const max=Math.max(1,...rows.map(x=>x.size));el.innerHTML=`<p class="panel-kicker">HỒ SƠ CỘNG ĐỒNG</p><h2>Nhóm #${id}</h2><p>${info.top.map(t=>'#'+escapeHtml(t)).join(' · ')}</p><div class="atlas-stats"><div><small>Giữ lại</small><strong>${info.retained}</strong></div><div><small>Gia nhập</small><strong>${info.added}</strong></div><div><small>Rời nhóm</small><strong>${info.removed}</strong></div></div><h3>Quy mô qua thời gian</h3><div class="atlas-chart">${rows.map(x=>`<div><b>${x.size}</b><i style="height:${Math.max(2,100*x.size/max)}%"></i><small>${x.month.slice(5)}</small></div>`).join('')}</div><p class="muted">Đơn vị: hashtag · 0 = không quan sát thấy nhóm.</p>`;}catch(e){if(token===detailToken)el.textContent=e.message;}}
+document.querySelector('#compare-month').onchange=refreshEvolution;
+document.querySelector('#rank-mode').onchange=refreshEvolution;
+document.querySelector('#journey-form').onsubmit=async e=>{e.preventDefault();const tag=document.querySelector('#journey-input').value.trim().replace(/^#/,'').toLowerCase().normalize('NFC');const el=document.querySelector('#journey-result');try{const r=await fetch('/api/journey/'+encodeURIComponent(tag));if(!r.ok)throw Error('Không tải được hành trình');const rows=await r.json();el.innerHTML=`<h3>#${escapeHtml(tag)}</h3><div class="journey-grid">${rows.map((x,i)=>`<div><small>${x.month}</small><strong>${x.dyn_id<0?'—':'Nhóm '+x.dyn_id}</strong><span>${x.videos} video</span>${i&&x.dyn_id>=0&&rows[i-1].dyn_id>=0&&x.dyn_id!==rows[i-1].dyn_id?'<em>Chuyển nhóm</em>':''}</div>`).join('')}</div><p class="muted">Dấu —: không có dyn_id được theo dõi; không nhất thiết hashtag biến mất.</p>`;}catch(e){el.textContent=e.message;}};
+
+const navButtons=document.querySelectorAll('[data-page]');
+function openPage(page){navButtons.forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('[data-view]').forEach(v=>v.hidden=v.dataset.view!==page);if(page==='graph'&&network){network.redraw();network.fit();}}
+navButtons.forEach(b=>b.onclick=()=>openPage(b.dataset.page));
+function syncTrack(){document.querySelectorAll('[data-month]').forEach(b=>b.classList.toggle('active',b.dataset.month===monthSelect.value));}
+document.querySelectorAll('[data-month]').forEach(b=>b.onclick=()=>{monthSelect.value=b.dataset.month;monthSelect.dispatchEvent(new Event('change'));});
+monthSelect.addEventListener('change',syncTrack);searchInput.addEventListener('keydown',e=>{if(e.key==='Enter')openPage('graph');});

@@ -246,6 +246,45 @@ def create_app(stage3_dir: Path | None = None) -> Flask:
             "history": history,
         })
 
+    @app.get("/api/evolution")
+    def evolution():
+        d = app.config["DATASET"]
+        month = request.args.get("month", "")
+        if month not in d["months"]: abort(404)
+        i = d["months"].index(month)
+        previous = request.args.get("previous") or (d["months"][i-1] if i else "")
+        if previous and previous not in d["months"]: abort(404)
+        def groups(m):
+            out = defaultdict(set)
+            for tag, info in d["partitions"].get(m, {}).items():
+                if info["dyn_id"] >= 0: out[info["dyn_id"]].add(tag)
+            return out
+        before, after = groups(previous), groups(month)
+        freq = Counter(t for r in d["snapshots"][month] for t in r["tags"])
+        rows = []
+        for k in before.keys() | after.keys():
+            b, c = before.get(k,set()), after.get(k,set())
+            rows.append(dict(dyn_id=k, before=len(b), size=len(c), delta=len(c)-len(b),
+                percent=round(100*(len(c)-len(b))/len(b),1) if b else None,
+                retained=len(b&c), added=len(c-b), removed=len(b-c),
+                top=sorted(c,key=lambda t:(-freq[t],t))[:5],
+                lifetime=sum(k in groups(m) for m in d["months"][:i+1])))
+        rows.sort(key=lambda r:(-r["delta"],r["dyn_id"]))
+        return jsonify(month=month, previous=previous, rows=rows,
+            current_count=len(after), previous_count=len(before),
+            video_count=len(d["snapshots"][month]), previous_videos=len(d["snapshots"].get(previous,[])))
+
+    @app.get("/api/journey/<path:hashtag>")
+    def journey(hashtag):
+        d=app.config["DATASET"]
+        return jsonify([dict(month=m, dyn_id=d["partitions"].get(m,{}).get(hashtag,{}).get("dyn_id",-1),
+            videos=sum(hashtag in r["tags"] for r in d["snapshots"][m])) for m in d["months"]])
+
+    @app.get("/api/dynamic/<int:dyn_id>")
+    def dynamic(dyn_id):
+        d=app.config["DATASET"]
+        return jsonify([dict(month=m,size=sum(v["dyn_id"]==dyn_id for v in d["partitions"].get(m,{}).values())) for m in d["months"]])
+
     return app
 
 
